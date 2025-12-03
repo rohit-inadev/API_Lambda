@@ -49,22 +49,26 @@ def lambda_handler(event, context):
     conn = None
 
     try:
-        # 1️⃣ Get Cognito Claims
-        claims = event.get("requestContext", {}).get("authorizer", {}).get("claims", {})
-        if not claims:
-            return {"statusCode": 401,
-                    "body": json.dumps({"detail": "Unauthenticated User."}),
-                    "headers": {"Content-Type": "application/json"}}
 
-        username = claims.get("cognito:username")
-        entity_ref = claims.get("custom:entity_ref")
 
-        if not entity_ref:
-            return {"statusCode": 401,
-                    "body": json.dumps({"detail": "Missing entity_ref in Cognito claims."}),
-                    "headers": {"Content-Type": "application/json"}}
+        # Parse body from event
 
-        entity_id = int(entity_ref)
+        # # 1️⃣ Get Cognito Claims
+        # claims = event.get("requestContext", {}).get("authorizer", {}).get("claims", {})
+        # if not claims:
+        #     return {"statusCode": 401,
+        #             "body": json.dumps({"detail": "Unauthenticated User."}),
+        #             "headers": {"Content-Type": "application/json"}}
+        #
+        # username = claims.get("cognito:username")
+        # entity_ref = claims.get("custom:entity_ref")
+        #
+        # if not entity_ref:
+        #     return {"statusCode": 401,
+        #             "body": json.dumps({"detail": "Missing entity_ref in Cognito claims."}),
+        #             "headers": {"Content-Type": "application/json"}}
+        #
+        # entity_id = int(entity_ref)
 
         # 2️⃣ Parse Body
         if not event.get("body"):
@@ -88,7 +92,7 @@ def lambda_handler(event, context):
             SELECT id, query_name, query_as_json, failure, fail_msg, created_at, completed_at
             FROM query_run_recs
             WHERE id = %s AND entity_id = %s
-        """, (int(query_reference), entity_id))
+        """, (int(query_reference)))
 
         record = cur.fetchone()
         cur.close()
